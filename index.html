@@ -5,7 +5,7 @@
 /* 0.11.1 : moteur et paquet téléchargés compressés (gzip en base64) puis décompressés ici.
    0.11.2 : un téléchargement figé (rien reçu pendant DB_ATT ms) est relancé, au plus 5 essais ;
    si plus rien n'avance, un message avec un bouton « Recharger » remplace l'attente sans fin. */
-var ATT=12000,VER='8039d18eed',vie=performance.now(),fini=false;
+var ATT=12000,VER='618a2fbb1d',vie=performance.now(),fini=false;
 window.dbVie=function(){vie=performance.now()};
 function b64(t){var b=atob(t),u=new Uint8Array(b.length);for(var i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u}
 function gunzip(u){return new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()}
@@ -209,7 +209,7 @@ html,body{position:fixed;inset:0;width:100%;height:100%;overscroll-behavior:none
 
 		<script src="index.js"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":4335416,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":4338392,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
 const GODOT_THREADS_ENABLED = false;
 GODOT_CONFIG.persistentPaths = [];
 const engine = new Engine(GODOT_CONFIG);
