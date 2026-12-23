@@ -5,19 +5,30 @@
 /* 0.11.1 : moteur et paquet téléchargés compressés (gzip en base64) puis décompressés ici.
    0.11.2 : un téléchargement figé (rien reçu pendant DB_ATT ms) est relancé, au plus 5 essais ;
    si plus rien n'avance, un message avec un bouton « Recharger » remplace l'attente sans fin. */
-var ATT=12000,VER='2422483318',vie=performance.now(),fini=false;
+var ATT=12000,VERS={"index.wasm.js": "c40dbd43a5", "index.pck.js": "ad0ccf09c7", "index.forges.js": "4fa2ad81c3", "index.fjord.js": "90c4a8fe21", "index.marais.js": "5ab37400bd", "index.dunes.js": "d1ded441b3"},vie=performance.now(),fini=false;
 window.dbVie=function(){vie=performance.now()};
 function b64(t){var b=atob(t),u=new Uint8Array(b.length);for(var i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u}
 function gunzip(u){return new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()}
 var f0=window.fetch.bind(window);
-function essai(nom,n,prog){return new Promise(function(ok,ko){
+/* 0.27.1 : fichiers gardés dans le téléphone (Cache Storage), chacun avec son empreinte : aux lancements suivants
+   rien n'est retéléchargé, et après une mise à jour seulement ce qui a changé. Indisponible ou muet : réseau. */
+function cle(nom){return nom+'?garde='+(VERS[nom]||'0')}
+function coffre(){try{return window.caches?caches.open('darkbutcher').catch(function(){return null}):Promise.resolve(null)}catch(e){return Promise.resolve(null)}}
+function relire(nom){return Promise.race([new Promise(function(r){setTimeout(function(){r(null)},2500)}),
+  coffre().then(function(c){return c&&c.match(cle(nom))}).then(function(r){return r?r.arrayBuffer():null}).catch(function(){return null})])}
+function garder(nom,u){coffre().then(function(c){if(!c)return;return c.put(cle(nom),new Response(u)).then(function(){return c.keys()}).then(function(k){
+  k.forEach(function(q){if(q.url.indexOf('/'+nom+'?')>=0&&q.url.slice(-cle(nom).length)!==cle(nom))c.delete(q)})})}).catch(function(){})}
+function decode(u){var t=new TextDecoder().decode(u);return gunzip(b64(t.slice(t.indexOf('"')+1,t.lastIndexOf('"'))))}
+function essai(nom,n,prog){if(n)return reseau(nom,n,prog);return relire(nom).then(function(b){if(!b)return reseau(nom,n,prog);
+  return decode(b).then(function(x){window.dbVie();if(prog)prog(b.byteLength);window.dbGardes=(window.dbGardes||0)+1;return x},function(){return reseau(nom,n,prog)})})}
+function reseau(nom,n,prog){return new Promise(function(ok,ko){
   var ac=new AbortController(),mt;function arme(){clearTimeout(mt);mt=setTimeout(function(){ac.abort();ko(new Error(nom+' : téléchargement figé'))},ATT)}arme();
-  f0(nom+(n%2?'':'?v='+VER),{signal:ac.signal,cache:n?'reload':'default'}).then(function(r){
+  f0(nom+(n%2?'':'?v='+(VERS[nom]||'0')),{signal:ac.signal,cache:n?'reload':'default'}).then(function(r){
     if(!r.ok)throw new Error(nom+' '+r.status);
     var lu=0,rd=r.body.getReader(),parts=[];
     function pas(){return rd.read().then(function(x){arme();window.dbVie();if(x.done)return;parts.push(x.value);lu+=x.value.length;if(prog)prog(lu);return pas()})}
     return pas().then(function(){clearTimeout(mt);var u=new Uint8Array(lu),o=0;parts.forEach(function(p){u.set(p,o);o+=p.length});parts=null;
-      var t=new TextDecoder().decode(u);return gunzip(b64(t.slice(t.indexOf('"')+1,t.lastIndexOf('"'))))}).then(ok)
+      return decode(u).then(function(x){garder(nom,u);return x})}).then(ok)
   }).catch(function(e){clearTimeout(mt);ko(e)})})}
 window.dbFichier=function(nom,prog,n){n=n||0;return essai(nom,n,prog).catch(function(e){
   console.warn(e.message,'essai',n+1);if(n>=4)throw e;
@@ -213,9 +224,9 @@ html,body{position:fixed;inset:0;width:100%;height:100%;overscroll-behavior:none
 			<div id="status-notice"></div>
 		</div>
 
-		<script src="index.js?v=87f3d946"></script>
+		<script src="index.js?v=96590839"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":7226068,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":7224708,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
 const GODOT_THREADS_ENABLED = false;
 GODOT_CONFIG.persistentPaths = [];
 const engine = new Engine(GODOT_CONFIG);
@@ -423,7 +434,7 @@ function aller(l){var v=val();l=l.map(function(x){return[x[0],Math.max(v,x[1])]}
   vu=[P,T]})}
 /* segment prévu : 92 % du chemin dans le temps prévu, puis de plus en plus lent si c'est plus long */
 function segment(fin,d){var v=val(),e=fin-v;aller([[d*.95,v+e*.93],[d*2,v+e*.98],[d*6,v+e]])}
-var recu={},TO={'index.wasm.js':12693171,'index.pck.js':9431855},TT=0;for(var q in TO)TT+=TO[q];
+var recu={},TO={'index.wasm.js':12693171,'index.pck.js':9430011},TT=0;for(var q in TO)TT+=TO[q];
 window.dbProg=function(nom,lu){window.dbVie();if(etape||!TO[nom])return;recu[nom]=Math.max(recu[nom]||0,Math.min(lu,TO[nom]));
  var f=0;for(var q in recu)f+=recu[q];f/=TT;var t=performance.now()-tdeb;
  if(f>=.999){etape=1;td=performance.now();et.textContent='Construction du monde…';var v=Math.max(val(),100*t/(t+D[0]+D[1]));aller([[200,v]]);segment(v+(99-v)*D[0]/(D[0]+D[1]),D[0]);return}
