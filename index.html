@@ -5,7 +5,7 @@
 /* 0.11.1 : moteur et paquet téléchargés compressés (gzip en base64) puis décompressés ici.
    0.11.2 : un téléchargement figé (rien reçu pendant DB_ATT ms) est relancé, au plus 5 essais ;
    si plus rien n'avance, un message avec un bouton « Recharger » remplace l'attente sans fin. */
-var ATT=12000,VERS={"index.wasm.js": "c40dbd43a5", "index.pck.js": "ee0bc70306", "index.village.js": "c87a7b40d7", "index.forges.js": "7b7a59462b", "index.fjord.js": "4fdce54929", "index.marais.js": "033adb44d9", "index.dunes.js": "114dfa7b0d", "index.astre.js": "a8be91bacd"},vie=performance.now(),fini=false;
+var ATT=12000,VERS={"index.wasm.js": "c40dbd43a5", "index.pck.js": "570b4d141a", "index.village.js": "c87a7b40d7", "index.forges.js": "7b7a59462b", "index.fjord.js": "4fdce54929", "index.marais.js": "033adb44d9", "index.dunes.js": "114dfa7b0d", "index.astre.js": "a8be91bacd"},vie=performance.now(),fini=false;
 window.dbVie=function(){vie=performance.now()};
 function b64(t){var b=atob(t),u=new Uint8Array(b.length);for(var i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u}
 function gunzip(u){return new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()}
@@ -202,9 +202,9 @@ html,body{position:fixed;inset:0;width:100%;height:100%;overscroll-behavior:none
 #dbload .barre{height:9px;border-radius:6px;background:rgba(20,14,34,.9);box-shadow:0 0 0 1.5px #8a6a2c,0 0 0 3px #150d1c,0 4px 14px rgba(0,0,0,.7);overflow:hidden}
 #dbload .barre i{display:block;height:100%;width:100%;transform:translateX(-100%);will-change:transform;background:linear-gradient(#ffe39a,#e7a83c 55%,#b56d1d);box-shadow:0 0 12px rgba(255,190,90,.8)}
 #dbload .ligne{display:flex;justify-content:space-between;margin-top:8px;font:600 12px Georgia,serif;color:#a9a3c6;letter-spacing:1px}
-#dbload .ligne em{font-style:normal;color:#f2c96b;display:flex;align-items:flex-start;height:16px;line-height:16px;overflow:hidden;text-align:right}
+#dbload .ligne em{font-style:normal;color:#f2c96b;display:flex;align-items:flex-start;height:20px;line-height:20px;margin-top:-2px;overflow:hidden;text-align:right;font:700 16px/20px 'Times New Roman',Times,serif;font-variant-numeric:lining-nums tabular-nums;letter-spacing:.5px}   /* Georgia a des chiffres de hauteurs inégales */
 #dbload .ligne em i{display:block;font-style:normal;will-change:transform;margin-right:3px}
-#dbload .ligne em i b{display:block;font-weight:600;height:16px}
+#dbload .ligne em i b{display:block;font-weight:700;height:20px}
 #status{background:none!important;z-index:60}#status-progress,#status-splash{display:none!important}
 #status-notice{position:relative;z-index:61;background:#120a0c!important;color:#fad17a!important;border:2px solid #c89c4c!important}
 </style>
@@ -226,7 +226,7 @@ html,body{position:fixed;inset:0;width:100%;height:100%;overscroll-behavior:none
 
 		<script src="index.js?v=96590839"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":5737472,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":5737632,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
 const GODOT_THREADS_ENABLED = false;
 GODOT_CONFIG.persistentPaths = [];
 const engine = new Engine(GODOT_CONFIG);
@@ -421,12 +421,13 @@ function val(){return Math.max(lire(pts,t1),vu?lire(vu[0],vu[1]):0)}
 window.dbValeur=val;
 function aller(l){var v=val();l=l.map(function(x){return[x[0],Math.max(v,x[1])]});pts=[[0,v]].concat(l);t1=performance.now();
  var du=l[l.length-1][0],old=an;
- /* chiffre : chaque nombre reste en place, puis glisse vers le suivant juste avant d'être atteint */
+ /* 0.28.1 : le nombre change d'un coup quand il est atteint (deux clés au même instant) ; en glissant, on voyait
+    deux moitiés de nombres coupées */
  var kc=[[0,Math.floor(v)]],n=Math.floor(v);
  for(var i=1;i<pts.length;i++){var a=pts[i-1],b=pts[i],w=b[1]-a[1];if(w<=0)continue;
-  for(;n+1<=b[1]+1e-6;n++){var f=function(y){return a[0]+(b[0]-a[0])*Math.max(0,Math.min(1,(y-a[1])/w))};kc.push([Math.max(kc[kc.length-1][0],f(n+.8)),n],[f(n+1),n+1])}}
+  for(;n+1<=b[1]+1e-6;n++){var f=function(y){return a[0]+(b[0]-a[0])*Math.max(0,Math.min(1,(y-a[1])/w))};kc.push([f(n+1),n],[f(n+1),n+1])}}
  kc.push([du,n]);
- an=[[bi,pts,function(v){return'translateX('+(v-100)+'%)'}],[ch,kc,function(v){return'translateY('+(-16*v)+'px)'}]].map(function(e){
+ an=[[bi,pts,function(v){return'translateX('+(v-100)+'%)'}],[ch,kc,function(v){return'translateY('+(-20*v)+'px)'}]].map(function(e){
   return e[0].animate(e[1].map(function(x){return{transform:e[2](x[1]),offset:Math.min(1,x[0]/du)}}),{duration:du,fill:'both'})});
  an.forEach(function(a){a.startTime=t1});old.forEach(function(a){a.cancel()});
  var id=++num,P=pts,T=t1;requestAnimationFrame(function(){if(id!=num)return;
@@ -434,7 +435,7 @@ function aller(l){var v=val();l=l.map(function(x){return[x[0],Math.max(v,x[1])]}
   vu=[P,T]})}
 /* segment prévu : 92 % du chemin dans le temps prévu, puis de plus en plus lent si c'est plus long */
 function segment(fin,d){var v=val(),e=fin-v;aller([[d*.95,v+e*.93],[d*2,v+e*.98],[d*6,v+e]])}
-var recu={},TO={'index.wasm.js':12693171,'index.pck.js':7467599},TT=0;for(var q in TO)TT+=TO[q];
+var recu={},TO={'index.wasm.js':12693171,'index.pck.js':7467767},TT=0;for(var q in TO)TT+=TO[q];
 window.dbProg=function(nom,lu){window.dbVie();if(etape||!TO[nom])return;recu[nom]=Math.max(recu[nom]||0,Math.min(lu,TO[nom]));
  var f=0;for(var q in recu)f+=recu[q];f/=TT;var t=performance.now()-tdeb;
  if(f>=.999){etape=1;td=performance.now();et.textContent='Construction du monde…';var v=Math.max(val(),100*t/(t+D[0]+D[1]));aller([[200,v]]);segment(v+(99-v)*D[0]/(D[0]+D[1]),D[0]);return}
