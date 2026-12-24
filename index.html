@@ -5,7 +5,7 @@
 /* 0.11.1 : moteur et paquet téléchargés compressés (gzip en base64) puis décompressés ici.
    0.11.2 : un téléchargement figé (rien reçu pendant DB_ATT ms) est relancé, au plus 5 essais ;
    si plus rien n'avance, un message avec un bouton « Recharger » remplace l'attente sans fin. */
-var ATT=12000,VERS={"index.wasm.js": "c40dbd43a5", "index.pck.js": "6d19dc6ef4", "index.village.js": "25928f6a90", "index.forges.js": "2d8834437d", "index.fjord.js": "e765ea466c", "index.marais.js": "fe4fb802c7", "index.dunes.js": "b69b3ab411", "index.astre.js": "eea9b224c3", "index.maudits.js": "2d4f799a24", "index.equipement.js": "a7dd935c8b", "index.portes.js": "7ea2958b22"},vie=performance.now(),fini=false;
+var ATT=12000,VERS={"index.wasm.js": "c40dbd43a5", "index.pck.js": "fd59a67bbb", "index.village.js": "25928f6a90", "index.forges.js": "2d8834437d", "index.fjord.js": "e765ea466c", "index.marais.js": "fe4fb802c7", "index.dunes.js": "b69b3ab411", "index.astre.js": "eea9b224c3", "index.maudits.js": "2d4f799a24", "index.equipement.js": "2130c15a6f", "index.portes.js": "7ea2958b22"},vie=performance.now(),fini=false;
 window.dbVie=function(){vie=performance.now()};
 function b64(t){var b=atob(t),u=new Uint8Array(b.length);for(var i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u}
 function gunzip(u){return new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()}
@@ -229,7 +229,7 @@ html,body{position:fixed;inset:0;width:100%;height:100%;overscroll-behavior:none
 
 		<script src="index.js?v=96590839"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":7235532,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":7322688,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
 const GODOT_THREADS_ENABLED = false;
 GODOT_CONFIG.persistentPaths = [];
 const engine = new Engine(GODOT_CONFIG);
@@ -438,7 +438,7 @@ function aller(l){var v=val();l=l.map(function(x){return[x[0],Math.max(v,x[1])]}
   vu=[P,T]})}
 /* segment prévu : 92 % du chemin dans le temps prévu, puis de plus en plus lent si c'est plus long */
 function segment(fin,d){var v=val(),e=fin-v;aller([[d*.95,v+e*.93],[d*2,v+e*.98],[d*6,v+e]])}
-var recu={},TO={'index.wasm.js':12693171,'index.pck.js':9444223},TT=0;for(var q in TO)TT+=TO[q];
+var recu={},TO={'index.wasm.js':12693171,'index.pck.js':9560571},TT=0;for(var q in TO)TT+=TO[q];
 window.dbProg=function(nom,lu){window.dbVie();if(etape||!TO[nom])return;recu[nom]=Math.max(recu[nom]||0,Math.min(lu,TO[nom]));
  var f=0;for(var q in recu)f+=recu[q];f/=TT;var t=performance.now()-tdeb;
  if(f>=.999){etape=1;td=performance.now();et.textContent='Construction du monde…';var v=Math.max(val(),100*t/(t+D[0]+D[1]));aller([[200,v]]);segment(v+(99-v)*D[0]/(D[0]+D[1]),D[0]);return}
