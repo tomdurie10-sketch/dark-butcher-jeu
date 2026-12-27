@@ -1,11 +1,11 @@
 <!DOCTYPE html>
 <html lang="en">
-	<head><script>(function(){var V='a8d073e016';fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){t=t.trim();if(!/^[0-9a-f]{10}$/.test(t)||t===V)return;if(document.readyState!=='loading'&&!document.getElementById('dbload'))return;try{if(sessionStorage.db_maj===t)return;sessionStorage.db_maj=t}catch(e){return}location.replace(location.pathname+'?v='+t)}).catch(function(){})})();</script><script>
+	<head><script>(function(){var V='bcb512269f';fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){t=t.trim();if(!/^[0-9a-f]{10}$/.test(t)||t===V)return;if(document.readyState!=='loading'&&!document.getElementById('dbload'))return;try{if(sessionStorage.db_maj===t)return;sessionStorage.db_maj=t}catch(e){return}location.replace(location.pathname+'?v='+t)}).catch(function(){})})();</script><script>
 (function(){
 /* 0.11.1 : moteur et paquet téléchargés compressés (gzip en base64) puis décompressés ici.
    0.11.2 : un téléchargement figé (rien reçu pendant DB_ATT ms) est relancé, au plus 5 essais ;
    si plus rien n'avance, un message avec un bouton « Recharger » remplace l'attente sans fin. */
-var ATT=12000,VERS={"index.wasm.js": "c40dbd43a5", "index.pck.js": "e989fb666e", "index.village.js": "8a97c15faa", "index.forges.js": "2d8834437d", "index.fjord.js": "4164e5cc2d", "index.marais.js": "761cabefb6", "index.dunes.js": "15b1abf504", "index.astre.js": "8e6083c8b0", "index.maudits.js": "2d4f799a24", "index.equipement.js": "2130c15a6f", "index.portes.js": "ea66133735"},vie=performance.now(),fini=false;
+var ATT=12000,VERS={"index.wasm.js": "c40dbd43a5", "index.pck.js": "8aff19889b", "index.village.js": "8a97c15faa", "index.forges.js": "2d8834437d", "index.fjord.js": "4164e5cc2d", "index.marais.js": "761cabefb6", "index.dunes.js": "15b1abf504", "index.astre.js": "8e6083c8b0", "index.maudits.js": "88661d7a55", "index.equipement.js": "f290046cf5", "index.portes.js": "ea66133735", "index.sons.js": "9cf69d6fed", "index.mus_astre.js": "8cd6a8116a", "index.mus_chef.js": "0053487178", "index.mus_cimetiere.js": "4d46158b7e", "index.mus_dunes.js": "f692eb59b6", "index.mus_fjord.js": "f3d446c3e0", "index.mus_forges.js": "a1163d62e0", "index.mus_marais.js": "10560e5275", "index.mus_village.js": "0fef7daf19"},vie=performance.now(),fini=false;
 window.dbVie=function(){vie=performance.now()};
 function b64(t){var b=atob(t),u=new Uint8Array(b.length);for(var i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u}
 function gunzip(u){return new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()}
@@ -65,6 +65,68 @@ try{var K='darkbutcher_proto_cimetiere';if(!localStorage.getItem(K)){var q=index
   q.onsuccess=function(){try{var c=q.result.transaction('FILE_DATA').objectStore('FILE_DATA').openCursor();c.onsuccess=function(){var k=c.result;
     if(!k){q.result.close();return}
     if(/prototype_cimetiere\.json$/.test(k.key)&&k.value.contents&&!localStorage.getItem(K))localStorage.setItem(K,new TextDecoder().decode(k.value.contents));k.continue()}}catch(e){}}}}catch(e){}
+})();
+</script>
+<script>/* 0.41 : bruitages et musiques, joués par le navigateur (il décode hors du jeu : aucune saccade).
+   VarnSon.jouer(nom, force, vitesse, cote) ; VarnSon.musique(nom) ; VarnSon.volumes(bruits, musique) de 0 à 1.
+   Rien ne sort avant le premier toucher (règle des téléphones). */
+(function(){
+var AC=window.AudioContext||window.webkitAudioContext,D={"astre": 64.0, "chef": 58.18181405895692, "cimetiere": 60.95238095238095, "dunes": 60.0, "fjord": 62.06895691609977, "forges": 55.81394557823129, "marais": 58.378367346938774, "village": 62.60868480725624},ctx=null,gB,gM,brut=null,T={},dern={},actifs=0,vB=.64,vM=.64,veut='',cour=null,enCh={},chef=null,demande=0,pause=false;
+var S=window.VarnSon={joues:0,noms:{},enCours:'',erreurs:0,prets:0};
+function dec(a){return new Promise(function(ok,ko){var p=ctx.decodeAudioData(a,ok,ko);if(p&&p.catch)p.catch(ko)})}
+function ouvrir(){
+  if(!AC||document.hidden)return;
+  if(!ctx){
+    try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
+    try{ctx=new AC()}catch(e){ctx=null;return}
+    var l=ctx.createDynamicsCompressor();l.threshold.value=-8;l.knee.value=6;l.ratio.value=12;l.attack.value=.003;l.release.value=.18;l.connect(ctx.destination);
+    gB=ctx.createGain();gB.gain.value=vB;gB.connect(l);gM=ctx.createGain();gM.gain.value=vM;gM.connect(l);
+    var s=ctx.createBufferSource();s.buffer=ctx.createBuffer(1,1,22050);s.connect(ctx.destination);s.start(0);
+    decoder();lancer();
+  }
+  if(ctx.state!=='running'){var p=ctx.resume();if(p&&p.catch)p.catch(function(){})}
+}
+['touchstart','touchend','pointerup','mousedown','click','keydown'].forEach(function(n){window.addEventListener(n,ouvrir,{capture:true,passive:true})});
+document.addEventListener('visibilitychange',function(){if(!ctx)return;
+  if(document.hidden){pause=true;ctx.suspend().catch(function(){})}else if(pause){pause=false;ctx.resume().catch(function(){})}});
+window.addEventListener('pagehide',function(){if(ctx){pause=true;ctx.suspend().catch(function(){})}});
+window.addEventListener('pageshow',function(){if(ctx&&pause){pause=false;ctx.resume().catch(function(){})}});
+/* bruitages : un seul fichier (table des places, puis les mp3 à la suite) */
+function chercher(){if(demande)return;demande=1;window.dbFichier('index.sons.js').then(function(b){
+    var n=new DataView(b).getUint32(0,true);brut={i:JSON.parse(new TextDecoder().decode(new Uint8Array(b,4,n))),b:b.slice(4+n)};decoder()},
+  function(){demande=0;S.erreurs++;setTimeout(chercher,20000)})}
+function decoder(){if(!ctx||!brut||brut.fait)return;brut.fait=1;var B=brut,noms=Object.keys(B.i);
+  (function suite(k){if(k>=noms.length){brut=null;return}var n=noms[k],e=B.i[n];
+    dec(B.b.slice(e[0],e[0]+e[1])).then(function(b){var x=b.getChannelData(0),i=0;while(i<x.length&&Math.abs(x[i])<.003)i++;   /* le mp3 commence par un court silence */
+      var g=n.replace(/_\d+$/,'');(T[g]=T[g]||[]).push([b,Math.max(0,i/b.sampleRate-.002)]);S.prets++;suite(k+1)},function(){S.erreurs++;suite(k+1)})})(0)}
+S.jouer=function(nom,force,vitesse,cote){
+  S.noms[nom]=(S.noms[nom]||0)+1;
+  var l=T[nom];if(!ctx||ctx.state!=='running'||vB<=0||!l||actifs>=18)return;
+  var k=0,d=dern[nom];if(l.length>1){if(nom==='soin')k=d===undefined?0:(d+1)%l.length;else do k=Math.floor(Math.random()*l.length);while(k===d)}dern[nom]=k;
+  var s=ctx.createBufferSource(),g=ctx.createGain(),f=g;s.buffer=l[k][0];s.playbackRate.value=vitesse||1;g.gain.value=force;s.connect(g);
+  if(cote&&ctx.createStereoPanner){f=ctx.createStereoPanner();f.pan.value=Math.max(-1,Math.min(1,cote));g.connect(f)}
+  f.connect(gB);actifs++;s.onended=function(){actifs--;s.disconnect();g.disconnect();if(f!==g)f.disconnect()};s.start(0,l[k][1]);S.joues++};
+/* musiques : une seule gardée décodée ; la boucle est reprise à l'intérieur du fichier, sans trou */
+function lancer(){
+  if(!ctx)return;if(cour&&cour.nom===veut&&vM>0)return;
+  if(cour){var c=cour,t=ctx.currentTime;cour=null;S.enCours='';c.g.gain.cancelScheduledValues(t);c.g.gain.setValueAtTime(c.g.gain.value,t);c.g.gain.linearRampToValueAtTime(0,t+1.6);
+    c.s.stop(t+1.7);c.s.onended=function(){c.s.disconnect();c.g.disconnect();c.s.buffer=null}}
+  if(!veut||vM<=0||enCh[veut])return;var n=veut;enCh[n]=1;
+  (n==='chef'&&chef?Promise.resolve(chef.slice(0)):window.dbFichier('index.mus_'+n+'.js')).then(function(b){if(n==='chef'&&!chef)chef=b.slice(0);return veut===n?dec(b):null}).then(function(b){delete enCh[n];
+    if(!b||veut!==n||cour||vM<=0){if(veut!==n)lancer();return}
+    var s=ctx.createBufferSource(),g=ctx.createGain(),t=ctx.currentTime;s.buffer=b;s.loop=true;s.loopStart=.15;s.loopEnd=.15+D[n];
+    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(1,t+(n==='chef'?.6:2.4));s.connect(g);g.connect(gM);s.start(0,.25);cour={nom:n,s:s,g:g};S.enCours=n;
+    if(!chef&&n!=='chef')setTimeout(function(){if(!chef&&vM>0)window.dbFichier('index.mus_chef.js').then(function(b){chef=chef||b},function(){})},12000)
+  }).catch(function(e){delete enCh[n];S.erreurs++;console.warn('musique',n,e&&e.message);setTimeout(lancer,20000)})}
+S.musique=function(n){if(n===veut)return;veut=n;lancer()};
+S.volumes=function(b,m){vB=b*b;var av=vM;vM=m*m;if(ctx){gB.gain.setTargetAtTime(vB,ctx.currentTime,.03);gM.gain.setTargetAtTime(vM,ctx.currentTime,.05)}if((av>0)!==(vM>0))lancer()};
+S.pret=chercher;
+S.etat=function(){return{contexte:ctx?ctx.state:'aucun',prets:S.prets,joues:S.joues,noms:S.noms,musique:S.enCours,voulue:veut,erreurs:S.erreurs,vB:vB,vM:vM,actifs:actifs}};
+/* haut de l'écran caché par l'heure et la caméra du téléphone, en pixels de la page (jeu ouvert depuis l'écran d'accueil) */
+S.marge=function(){var d=document.createElement('div');d.style.cssText='position:fixed;top:0;height:env(safe-area-inset-top);width:0;visibility:hidden';document.body.appendChild(d);
+  var h=d.getBoundingClientRect().height;d.remove();if(h>0)return h;
+  if(!(navigator.standalone===true)||screen.height-innerHeight>40||innerWidth>innerHeight)return 0;   /* la page passe sous l'heure, mais le téléphone ne dit pas de combien */
+  return{852:59,932:59,874:62,956:62,912:68,844:47,926:47,896:48,812:50}[screen.height]||20};
 })();
 </script>
 
@@ -229,9 +291,10 @@ html,body{position:fixed;inset:0;width:100%;height:100%;overscroll-behavior:none
 
 		<script src="index.js?v=96590839"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":7444636,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":7618296,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
 const GODOT_THREADS_ENABLED = false;
 GODOT_CONFIG.persistentPaths = [];
+GODOT_CONFIG.args = ['--audio-driver', 'Dummy'];   // 0.41 : le son passe par VarnSon, pas par le moteur
 const engine = new Engine(GODOT_CONFIG);
 const _pre = engine.preloadFile.bind(engine);
 engine.preloadFile = function (f, path) {
@@ -438,7 +501,7 @@ function aller(l){var v=val();l=l.map(function(x){return[x[0],Math.max(v,x[1])]}
   vu=[P,T]})}
 /* segment prévu : 92 % du chemin dans le temps prévu, puis de plus en plus lent si c'est plus long */
 function segment(fin,d){var v=val(),e=fin-v;aller([[d*.95,v+e*.93],[d*2,v+e*.98],[d*6,v+e]])}
-var recu={},TO={'index.wasm.js':12693171,'index.pck.js':9713023},TT=0;for(var q in TO)TT+=TO[q];
+var recu={},TO={'index.wasm.js':12693171,'index.pck.js':9932195},TT=0;for(var q in TO)TT+=TO[q];
 window.dbProg=function(nom,lu){window.dbVie();if(etape||!TO[nom])return;recu[nom]=Math.max(recu[nom]||0,Math.min(lu,TO[nom]));
  var f=0;for(var q in recu)f+=recu[q];f/=TT;var t=performance.now()-tdeb;
  if(f>=.999){etape=1;td=performance.now();et.textContent='Construction du monde…';var v=Math.max(val(),100*t/(t+D[0]+D[1]));aller([[200,v]]);segment(v+(99-v)*D[0]/(D[0]+D[1]),D[0]);return}
