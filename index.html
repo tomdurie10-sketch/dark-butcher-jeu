@@ -1,11 +1,11 @@
 <!DOCTYPE html>
 <html lang="en">
-	<head><script>(function(){var V='d69c4ef370';fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){t=t.trim();if(!/^[0-9a-f]{10}$/.test(t)||t===V)return;if(document.readyState!=='loading'&&!document.getElementById('dbload'))return;try{if(sessionStorage.db_maj===t)return;sessionStorage.db_maj=t}catch(e){return}location.replace(location.pathname+'?v='+t)}).catch(function(){})})();</script><script>
+	<head><script>(function(){var V='a847da7f68';fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){t=t.trim();if(!/^[0-9a-f]{10}$/.test(t)||t===V)return;if(document.readyState!=='loading'&&!document.getElementById('dbload'))return;try{if(sessionStorage.db_maj===t)return;sessionStorage.db_maj=t}catch(e){return}location.replace(location.pathname+'?v='+t)}).catch(function(){})})();</script><script>
 (function(){
 /* 0.11.1 : moteur et paquet téléchargés compressés (gzip en base64) puis décompressés ici.
    0.11.2 : un téléchargement figé (rien reçu pendant DB_ATT ms) est relancé, au plus 5 essais ;
    si plus rien n'avance, un message avec un bouton « Recharger » remplace l'attente sans fin. */
-var ATT=12000,VERS={"index.wasm.js": "c40dbd43a5", "index.pck.js": "5dc659bd94", "index.village.js": "b37a5f0e84", "index.forges.js": "9d7a4d19a8", "index.fjord.js": "fd2d76ad35", "index.marais.js": "0f08b811cf", "index.dunes.js": "41b48283f5", "index.astre.js": "61c5456a1e", "index.maudits.js": "20e0176de2", "index.equipement.js": "f1eadea34a", "index.portes.js": "9ad8150576", "index.sac.js": "3e7d9ba994", "index.sons.js": "9cf69d6fed", "index.mus_astre.js": "8cd6a8116a", "index.mus_chef.js": "0053487178", "index.mus_cimetiere.js": "4d46158b7e", "index.mus_dunes.js": "f692eb59b6", "index.mus_fjord.js": "f3d446c3e0", "index.mus_forges.js": "a1163d62e0", "index.mus_marais.js": "10560e5275", "index.mus_village.js": "0fef7daf19"},vie=performance.now(),fini=false;
+var ATT=12000,VERS={"index.wasm.js": "c40dbd43a5", "index.pck.js": "e7de014eda", "index.village.js": "7fc8d09f28", "index.forges.js": "15a1c68c78", "index.fjord.js": "7effeb8702", "index.marais.js": "9bb27c4ff3", "index.dunes.js": "9c48f0bb59", "index.astre.js": "160fff04b8", "index.maudits.js": "308d2fa4de", "index.equipement.js": "f1eadea34a", "index.portes.js": "9ad8150576", "index.sac.js": "3e7d9ba994", "index.sons.js": "de5140068e", "index.mus_astre.js": "8cd6a8116a", "index.mus_chef.js": "0053487178", "index.mus_cimetiere.js": "4d46158b7e", "index.mus_dunes.js": "f692eb59b6", "index.mus_fjord.js": "f3d446c3e0", "index.mus_forges.js": "a1163d62e0", "index.mus_marais.js": "10560e5275", "index.mus_village.js": "0fef7daf19"},vie=performance.now(),fini=false;
 window.dbVie=function(){vie=performance.now()};
 function b64(t){var b=atob(t),u=new Uint8Array(b.length);for(var i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u}
 function gunzip(u){return new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()}
@@ -319,7 +319,7 @@ html,body{position:fixed;inset:0;width:100%;height:100%;overscroll-behavior:none
 
 		<script src="index.js?v=96590839"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":7848840,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":8030152,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
 const GODOT_THREADS_ENABLED = false;
 GODOT_CONFIG.persistentPaths = [];
 GODOT_CONFIG.args = ['--audio-driver', 'Dummy'];   // 0.41 : le son passe par VarnSon, pas par le moteur
@@ -529,7 +529,7 @@ function aller(l){var v=val();l=l.map(function(x){return[x[0],Math.max(v,x[1])]}
   vu=[P,T]})}
 /* segment prévu : 92 % du chemin dans le temps prévu, puis de plus en plus lent si c'est plus long */
 function segment(fin,d){var v=val(),e=fin-v;aller([[d*.95,v+e*.93],[d*2,v+e*.98],[d*6,v+e]])}
-var recu={},TO={'index.wasm.js':12693171,'index.pck.js':9462511},TT=0;for(var q in TO)TT+=TO[q];
+var recu={},TO={'index.wasm.js':12693171,'index.pck.js':9700515},TT=0;for(var q in TO)TT+=TO[q];
 window.dbProg=function(nom,lu){window.dbVie();if(etape||!TO[nom])return;recu[nom]=Math.max(recu[nom]||0,Math.min(lu,TO[nom]));
  var f=0;for(var q in recu)f+=recu[q];f/=TT;var t=performance.now()-tdeb;
  if(f>=.999){etape=1;td=performance.now();et.textContent='Construction du monde…';var v=Math.max(val(),100*t/(t+D[0]+D[1]));aller([[200,v]]);segment(v+(99-v)*D[0]/(D[0]+D[1]),D[0]);return}
